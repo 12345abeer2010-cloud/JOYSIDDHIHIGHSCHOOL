@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><title>জয়শিদ্ধি উচ্চ বিদ্যালয়</title>
+<meta name="claude:search" content="জয়শিদ্ধি উচ্চ বিদ্যালয়ের অ্যাপ। শিক্ষার্থীরা ইউজারনেম-পাসওয়ার্ডে লগইন করে ষষ্ঠ থেকে দশম শ্রেণির সাজেশন ও উত্তরপত্র পড়ে, AI-কে প্রশ্ন করে। শিক্ষকেরা admin হিসেবে সাজেশন ও শিক্ষার্থী যোগ বা বাদ দেন এবং নিজেদের মধ্যে আড্ডা দেন।">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f6fb;--card:#fff;--tx:#1b1f2a;--mu:#667;--ac:#1d6b4f;--bd:#d8dde8;--er:#c0392b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161a;--card:#1b2127;--tx:#eceef4;--mu:#9aa;--ac:#4cc08f;--bd:#2c343d;--er:#ff7b6b}}
+:root[data-theme="dark"]{--bg:#12161a;--card:#1b2127;--tx:#eceef4;--mu:#9aa;--ac:#4cc08f;--bd:#2c343d;--er:#ff7b6b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans Bengali",system-ui,sans-serif;line-height:1.6}
+#app{max-width:980px;margin:0 auto;padding:10px}
+header{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 14px;margin-bottom:10px}
+.sch{flex:1;text-align:center;font-size:1.2rem;color:var(--ac)}
+.uid{font-size:.85rem;color:var(--mu)}
+.wrap{display:grid;grid-template-columns:210px 1fr;gap:10px}
+.side{display:flex;flex-direction:column;gap:6px}
+.side button{text-align:left}
+@media(max-width:640px){.wrap{grid-template-columns:1fr}.side{flex-direction:row;overflow-x:auto}.side button{white-space:nowrap}header{flex-wrap:wrap}.sch{flex-basis:100%;order:-1}}
+main{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;min-height:60vh}
+.card{border:1px solid var(--bd);border-radius:10px;padding:12px;margin:10px 0}
+.tabs,.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer}
+button.on,button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+button.d{color:var(--er)}
+input,select,textarea{width:100%;font:inherit;padding:8px;margin:4px 0;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+details{border:1px solid var(--bd);border-radius:10px;margin:8px 0;padding:8px 12px}
+summary{cursor:pointer;font-weight:600}
+.tag{font-size:.78rem;color:var(--mu);font-weight:400}
+.ans{white-space:pre-wrap;margin:8px 0}
+.msg{color:var(--er);font-size:.9rem}
+h3{margin:4px 0 8px}
+.login{max-width:420px;margin:6vh auto}
+.login h2{text-align:center;color:var(--ac);margin:0 0 4px}
+.bub{padding:8px 12px;border-radius:12px;margin:6px 0;white-space:pre-wrap;max-width:88%}
+.me{background:var(--ac);color:#fff;margin-left:auto}.ai{background:var(--bg);border:1px solid var(--bd)}
+.inrow{display:flex;gap:6px}.inrow input{margin:0}
+</style></head><body><div id="app"></div>
+<script>
+const $=document.getElementById('app'),CL=['৬','৭','৮','৯','১০'],SCH='জয়শিদ্ধি উচ্চ বিদ্যালয়';
+const TH='d42bc2dfaa1a37870ac99836ab5bc12d6433887d9ad385aae8619a9d9b44ed2f',SH='ec54e99514663edb97adef400fbf34a77daae108303d3da8008a7dfb4cdf0f52';let ses=null,db=null,isT=false,stu=null,sugg=[],studs=[],chat=[],page='sug',cls='৬',q='',tool='',msgs=[],edit=null,showAns=false;
+function h(t,a,...k){const e=document.createElement(t);for(const x in a||{}){if(x.startsWith('on'))e.addEventListener(x.slice(2),a[x]);else if(x==='class')e.className=a[x];else e.setAttribute(x,a[x]);}k.flat().forEach(c=>{if(c)e.append(c)});return e}
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function sel(v){const s=h('select',{});CL.forEach(c=>s.append(h('option',{value:c},c+' শ্রেণি')));s.value=v||cls;return s}
+function two(label,fn){let s=false;const b=h('button',{class:'d',onclick:()=>{if(!s){s=true;b.textContent='নিশ্চিত? আবার চাপুন';return}fn()}},label);return b}
+
+function loginView(){
+  const u=h('input',{placeholder:'Username :',autocomplete:'username'}),p=h('input',{type:'password',placeholder:'Password : ******',autocomplete:'current-password'}),m=h('div',{class:'msg'});
+  $.replaceChildren(h('div',{class:'card login'},h('h2',{},SCH),h('p',{class:'tag',style:'text-align:center'},'পরিচয় দিন'),u,p,
+    
+    h('div',{class:'row'},
+      h('button',{class:'p',onclick:async()=>{
+        const uu=u.value.trim().toUpperCase().replace(/\s+/g,' '),hp=await sha(p.value);
+        if(uu!=='JOYSIDDHI HIGH SCHOOL'||(hp!==TH&&hp!==SH)){m.textContent='ইউজারনেম বা পাসওয়ার্ড ভুল';return}
+        ses=hp===TH?'T':'S';try{sessionStorage.setItem('ses',ses)}catch(e){}isT=ses==='T';stu={id:'JOYSIDDHI HIGH SCHOOL'};start()}},'Enter the app'),
+      h('button',{onclick:()=>m.textContent='পাসওয়ার্ড ভুলে গেলে শিক্ষকের কাছে নতুন পাসওয়ার্ড চান।'},'Forgot Pass'),
+      h('button',{onclick:()=>m.textContent='ইউজারনেম ও পাসওয়ার্ড শিক্ষকের কাছ থেকে নিন।'},'নতুন একাউন্ট খুলুন')),m,
+    db?null:h('p',{class:'msg'},'ডেটাবেস সংযোগ নেই। Claude-এ সাইন ইন করে আবার খুলুন।')));
+}
+
+function signout(){stu=null;ses=null;isT=false;try{sessionStorage.removeItem('ses')}catch(e){}try{sessionStorage.removeItem('stu')}catch(e){}start()}
+function frame(){
+  const nav=h('div',{class:'side'});
+  [...(isT?[['admin','🛡️ admin দের আড্ডা']]:[]),['sug','📝 সাজেশন ৬ষ্ঠ-১০ম'],['ans','✅ সাজেশনের উত্তরপত্র'],['ai','🤖 AI'],['set','⚙️ Setting']]
+   .forEach(([k,t])=>nav.append(h('button',{class:k===page?'on':'',onclick:()=>{page=k;frame()}},t)));
+  const b=h('main',{});
+  $.replaceChildren(h('header',{},h('span',{class:'uid'},'🆔 '+(isT?'শিক্ষক · ':'')+stu.id),h('b',{class:'sch'},SCH),stu?h('button',{onclick:signout},'Sign out'):null),h('div',{class:'wrap'},nav,b));
+  ({sug:b=>listPage(b,false),ans:b=>listPage(b,true),ai:aiPage,set:setPage,admin:adminPage})[page](b);
+}
+
+function listPage(b,a){
+  showAns=a;
+  const tabs=h('div',{class:'tabs'});
+  CL.forEach(c=>tabs.append(h('button',{class:c===cls?'on':'',onclick:()=>{cls=c;frame()}},c+' শ্রেণি')));
+  b.append(h('h3',{},a?'সাজেশনের উত্তরপত্র':'সাজেশন'),tabs,h('input',{placeholder:'🔍 খুঁজুন',value:q,oninput:e=>{q=e.target.value;renderList()}}),h('div',{id:'list'}));
+  renderList();
+}
+function renderList(){
+  const L=document.getElementById('list');if(!L)return;
+  const t=q.trim().toLowerCase(),it=sugg.filter(x=>x.cls===cls&&(!t||(x.title+x.subject+x.answer).toLowerCase().includes(t))).sort((a,b)=>b.ts-a.ts);
+  L.replaceChildren();
+  if(!it.length)return L.append(h('p',{class:'tag'},'এই শ্রেণির জন্য এখনো কিছু নেই।'));
+  it.forEach((x,i)=>{const s=h('span',{class:'tag'},x.subject||'');
+    L.append(showAns?h('details',{},h('summary',{},(i+1)+'. '+x.title+' ',s),h('div',{class:'ans'},x.answer)):h('div',{class:'card'},(i+1)+'. '+x.title+' ',s))});
+}
+
+function adminPage(b){
+  const tb=h('div',{class:'row'});
+  [['addS','＋ নতুন সাজেশন যুক্ত'],['delS','− সাজেশন বাতিল']]
+   .forEach(([k,t])=>tb.append(h('button',{class:tool===k?'on':'',onclick:()=>{tool=k;edit=null;frame()}},t)));
+  const inp=h('input',{placeholder:'admin দের জন্য বার্তা লিখুন'});
+  b.append(h('h3',{},'🛡️ admin দের আড্ডা'),tb,h('div',{id:'tool'}),
+    h('div',{class:'card'},h('div',{id:'chat'}),h('div',{class:'inrow'},inp,h('button',{class:'p',onclick:async()=>{
+      if(!inp.value.trim())return;try{await db.doc('adminchat/c'+Date.now()).set({text:inp.value.trim(),ts:Date.now()});inp.value=''}catch(e){}}},'↑'))));
+  renderTool();renderChat();
+}
+function renderChat(){const C=document.getElementById('chat');if(!C)return;C.replaceChildren(...chat.sort((a,b)=>a.ts-b.ts).slice(-40).map(m=>h('div',{class:'bub ai'},m.text)))}
+function renderTool(){
+  const T=document.getElementById('tool');if(!T)return;
+  if(tool==='addS')T.replaceChildren(sForm());
+  else if(tool==='delS')T.replaceChildren(...sugg.sort((a,b)=>a.cls.localeCompare(b.cls)).map(x=>h('div',{class:'card'},x.cls+' শ্রেণি · '+(x.subject||'')+' · '+x.title,
+    h('div',{class:'row'},h('button',{onclick:()=>{edit=x;tool='addS';renderTool()}},'সম্পাদনা'),two('বাতিল',()=>db.doc('suggestions/'+x.id).delete())))));
+  else T.replaceChildren();
+}
+function sForm(){
+  const e=edit||{},c=sel(e.cls),s=h('input',{placeholder:'বিষয়:',value:e.subject||''}),t=h('input',{placeholder:'১. সাজেশন / প্রশ্ন',value:e.title||''}),a=h('textarea',{rows:'6',placeholder:'২. উত্তর'}),m=h('div',{class:'msg'});
+  a.value=e.answer||'';
+  return h('div',{class:'card'},h('h3',{},edit?'সাজেশন সম্পাদনা':'নতুন সাজেশন'),h('label',{},'শ্রেণি:'),c,s,t,a,h('button',{class:'p',onclick:async()=>{
+    if(!t.value.trim()||!a.value.trim()){m.textContent='সাজেশন ও উত্তর লিখুন';return}
+    try{await db.doc('suggestions/'+(e.id||'s'+Date.now())).set({cls:c.value,subject:s.value.trim(),title:t.value.trim(),answer:a.value.trim(),ts:Date.now()});
+      edit=null;t.value=a.value='';m.textContent='✅ সংরক্ষিত'}catch(x){m.textContent='সংরক্ষণ করা যায়নি'}}},'সংরক্ষণ'),m);
+}
+function drawLog(){const L=document.getElementById('log');if(!L)return;L.replaceChildren(...msgs.map(x=>h('div',{class:'bub '+(x.role==='user'?'me':'ai')},x.content)));L.lastChild?.scrollIntoView()}
+function aiPage(b){
+  const i=h('input',{placeholder:'প্রশ্ন: ... লিখুন'}),m=h('div',{class:'msg'});
+  const go=async()=>{
+    const t=i.value.trim();if(!t)return;i.value='';m.textContent='';msgs.push({role:'user',content:t});drawLog();
+    try{const sm=await claude.use('sample');if(!sm)throw 0;
+      const hist=msgs.slice(-6).map((x,k,a)=>k===a.length-1?{role:'user',content:'তুমি একজন স্কুলশিক্ষক সহায়ক। '+''+'শিক্ষার্থীকে সহজ বাংলায় সংক্ষেপে উত্তর দাও। প্রশ্ন: '+x.content}:x);
+      const r=await sm(hist,{cache:false});msgs.push({role:'assistant',content:r.text});drawLog()}
+    catch(e){m.textContent='AI এখন উত্তর দিতে পারছে না। কিছুক্ষণ পরে আবার চেষ্টা করুন।'}};
+  i.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+  b.append(h('h3',{},'🤖 AI'),h('p',{class:'tag'},'সাজেশনে যে প্রশ্নের উত্তর নেই, এখানে লিখলে AI উত্তর দেবে।'),h('div',{id:'log'}),m,h('div',{class:'inrow'},i,h('button',{class:'p',onclick:go},'↑')));
+  drawLog();
+}
+function setPage(b){
+  b.append(h('h3',{},'⚙️ Setting'),h('div',{class:'row'},
+    h('button',{onclick:()=>document.documentElement.dataset.theme='light'},'☀️ হালকা'),h('button',{onclick:()=>document.documentElement.dataset.theme='dark'},'🌙 গাঢ়'),
+    stu?h('button',{class:'d',onclick:signout},'Sign out'):null));
+}
+function start(){if(!ses)return loginView();page=isT?'admin':'sug';frame()}
+
+(async()=>{
+  try{ses=sessionStorage.getItem('ses')}catch(e){}if(ses){stu={id:'JOYSIDDHI HIGH SCHOOL'};isT=ses==='T'}
+    try{db=await claude.use('db')}catch(e){}
+  start();if(!db)return;
+  db.collection('suggestions').onSnapshot(s=>{sugg=s.docs.map(d=>({id:d.id,...d.data()}));renderList();if(tool==='delS')renderTool()});
+  if(isT)db.collection('adminchat').onSnapshot(s=>{chat=s.docs.map(d=>d.data());renderChat()});
+})();
+</script></body></html>
